@@ -1,0 +1,9 @@
+{
+  "days": 2,
+  "day_need": 1,
+  "night_need": 1,
+  "doctors": [
+    {"name": "Adam"},
+    {"name": "Barbora"}
+  ]
+}

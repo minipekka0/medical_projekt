@@ -1,0 +1,18 @@
+{
+  "days": 7,
+  "day_need": 2,
+  "night_need": 2,
+  "skill_need": {"surgery": 1},
+  "doctors": [
+    {"name": "Adam", "skills": ["surgery"]},
+    {"name": "Barbora", "skills": ["surgery"]},
+    {"name": "Cyril", "skills": ["surgery"]},
+    {"name": "David"},
+    {"name": "Eva", "off": ["Tue", "Thu"]},
+    {"name": "Filip", "off": ["weekend"]},
+    {"name": "Gabriela", "skills": ["surgery", "intensive care"], "max_nights_in_row": 1},
+    {"name": "Hana", "skills": ["anesthesiology"], "off": ["all night"]}
+  ],
+  "only_with": {"David": ["Adam", "Gabriela"]},
+  "never_together": [["Barbora", "Cyril"]]
+}

@@ -1,0 +1,13 @@
+{
+  "days": 7,
+  "day_need": 2,
+  "night_need": 2,
+  "doctors": [
+    {"name": "Adam", "off": ["Fri"]},
+    {"name": "Barbora", "off": ["Fri"]},
+    {"name": "Cyril", "off": ["Fri"]},
+    {"name": "David", "off": ["Fri"]},
+    {"name": "Eva"},
+    {"name": "Filip"}
+  ]
+}

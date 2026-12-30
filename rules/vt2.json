@@ -1,0 +1,13 @@
+{
+  "days": 7,
+  "day_need": 1,
+  "night_need": 1,
+  "no_day_after_night": true,
+  "doctors": [
+    {"name": "Adam", "off": ["Mon", "Wed"]},
+    {"name": "Barbora", "off": ["weekend"]},
+    {"name": "Cyril", "off": ["all day"]},
+    {"name": "David", "min_shifts": 2},
+    {"name": "Eva", "max_shifts": 3}
+  ]
+}

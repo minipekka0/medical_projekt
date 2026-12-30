@@ -1,0 +1,19 @@
+{
+  "days": 28,
+  "day_need": 3,
+  "weekend_day_need": 2,
+  "night_need": 2,
+  "doctors": [
+    {"name": "Adam", "off": ["8-14"]},
+    {"name": "Barbora", "off": ["1", "8", "15"]},
+    {"name": "Cyril", "off": ["1-14 night"]},
+    {"name": "David", "max_shifts": 8},
+    {"name": "Eva"},
+    {"name": "Filip"},
+    {"name": "Gabriela", "max_days_in_row": 3},
+    {"name": "Hana", "min_day_shifts_per_week": 1},
+    {"name": "Ivan", "prefers": "night"},
+    {"name": "Jana", "prefers": "day"}
+  ],
+  "never_together": [["Eva", "Filip", "weekday"]]
+}
