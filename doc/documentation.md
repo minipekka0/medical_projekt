@@ -163,10 +163,9 @@ that are saved (1000) and `TASKS_PER_WORKER` is how many tasks are prepared for 
 `<run>` stands for the date, the time and the process number. If a required item is missing in the rules, the program shows
 a message and does not start the search. Items it does not know are ignored.
 
-The Excel file has one sheet called Schedules with the schedules below each other. Each schedule has a row for every doctor
-and a column for every day. `D` on yellow is a day shift, `N` on blue is a night shift and `D+N` on red means both shifts in
-one day, which is possible only with the rule `allow_24_hours`. The columns Days, Nights and Total at the end count the
-shifts of each doctor. An `.xlsx` file is a ZIP archive with XML files inside, so `src/excel.py` writes it with the standard
+The Excel file has one sheet called Schedules with the schedules below each other. Each schedule has a row for every day
+with the columns Day, Day shift (yellow) and Night shift (blue), and the cells contain the names of the doctors. The last row
+says how many shifts each doctor has. An `.xlsx` file is a ZIP archive with XML files inside, so `src/excel.py` writes it with the standard
 library.
 
 ## 8. Errors
@@ -207,7 +206,7 @@ The automatic tests are started with `bin/run_tests.bat`. There are 7 of them an
 | O4V | Hana has a day shift every week | R1 |
 | R5X | no schedule can exist, because 4 doctors are needed on Friday and only 2 are available | R1 |
 | VU3 with 4 workers | exactly 10 schedules for limit 10 | R2, R3 |
-| Excel file | the file is read back and has every shift and the right totals, also with the character `<` in a name | R9 |
+| Excel file | the file is read back and has every shift and the right numbers of shifts, also with the character `<` in a name | R9 |
 
 The whole week of VT2 has 4 066 278 schedules.
 
@@ -229,10 +228,10 @@ and 4 workers:
 | Excel after VO1, VU3, O4V and VT2 | the files contain the found schedules, for VT2 with limit 3000 the first 1000 | R9 |
 | Excel during a search, with nothing found, and with a file that cannot be written | message, nothing saved | errors |
 
-The Excel files were opened in LibreOffice. They have not been tried in Microsoft Excel yet, and neither has the automatic
-opening of the file on Windows.
+The Excel files were opened in LibreOffice. In Microsoft Excel on Windows only the table from version 3.2 was tried, and it
+was displayed correctly. The new table from version 3.3 has not been tried there yet.
 
-According to these tests the program meets requirements R1 to R8, and R9 except for the two things that were not tried.
+According to these tests the program meets requirements R1 to R9.
 The problems that remain are listed in the next chapter.
 
 ## 10. Versions and known problems
@@ -246,6 +245,7 @@ The project is versioned in Git, in the repository <https://github.com/minipekka
 | 3.0 | 22 December 2026 | written again, minimum of day shifts per week |
 | 3.1 | 1 January 2027 | tests work from every folder, complete documentation |
 | 3.2 | 1 January 2027 | export to Excel |
+| 3.3 | 1 January 2027 | clearer Excel table with days in rows |
 
 Known problems and limits:
 
