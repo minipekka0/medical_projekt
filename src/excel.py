@@ -7,13 +7,16 @@ so the program needs no extra library and also works on a computer where nothing
 import zipfile
 from xml.sax.saxutils import escape
 
+from rules import count_shifts
+
 # Numbers of the cell styles. They are the positions of the <xf> items inside <cellXfs> in STYLES.
 PLAIN = 0
 BOLD = 1
 GRID = 2
-DAY = 3
-NIGHT = 4
-BOTH = 5
+DAY_TITLE = 3
+NIGHT_TITLE = 4
+DAY = 5
+NIGHT = 6
 
 XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
 MAIN = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"'
@@ -50,25 +53,27 @@ STYLES = f"""{XML}<styleSheet {MAIN}>
 <font><b/><sz val="11"/><name val="Calibri"/></font>
 <font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>
 </fonts>
-<fills count="5">
+<fills count="6">
 <fill><patternFill patternType="none"/></fill>
 <fill><patternFill patternType="gray125"/></fill>
 <fill><patternFill patternType="solid"><fgColor rgb="FFFFE08A"/></patternFill></fill>
 <fill><patternFill patternType="solid"><fgColor rgb="FF2F4B7C"/></patternFill></fill>
-<fill><patternFill patternType="solid"><fgColor rgb="FFC0392B"/></patternFill></fill>
+<fill><patternFill patternType="solid"><fgColor rgb="FFFFF6DC"/></patternFill></fill>
+<fill><patternFill patternType="solid"><fgColor rgb="FFDCE6F2"/></patternFill></fill>
 </fills>
 <borders count="2">
 <border><left/><right/><top/><bottom/></border>
 <border><left style="thin"/><right style="thin"/><top style="thin"/><bottom style="thin"/></border>
 </borders>
 <cellStyleXfs count="1"><xf/></cellStyleXfs>
-<cellXfs count="6">
+<cellXfs count="7">
 <xf/>
 <xf fontId="1" applyFont="1"/>
 <xf borderId="1" applyBorder="1"/>
 <xf fontId="1" fillId="2" borderId="1" applyFont="1" applyFill="1" applyBorder="1"/>
 <xf fontId="2" fillId="3" borderId="1" applyFont="1" applyFill="1" applyBorder="1"/>
-<xf fontId="2" fillId="4" borderId="1" applyFont="1" applyFill="1" applyBorder="1"/>
+<xf fillId="4" borderId="1" applyFill="1" applyBorder="1"/>
+<xf fillId="5" borderId="1" applyFill="1" applyBorder="1"/>
 </cellXfs>
 </styleSheet>"""
 
@@ -78,60 +83,35 @@ def text_cell(text, style):
     return f'<c s="{style}" t="inlineStr"><is><t>{escape(text)}</t></is></c>'
 
 
-def number_cell(number, style):
-    return f'<c s="{style}"><v>{number}</v></c>'
-
-
 def row(cells):
     return "<row>" + cells + "</row>\n"
 
 
-def doctor_row(name, schedule):
-    """One doctor: D or N for every day and the number of shifts at the end."""
-    cells = text_cell(name, GRID)
-    day_shifts = 0
-    night_shifts = 0
-    for day in range(len(schedule) // 2):
-        works_day = name in schedule[2 * day]
-        works_night = name in schedule[2 * day + 1]
-        if works_day:
-            day_shifts += 1
-        if works_night:
-            night_shifts += 1
-
-        if works_day and works_night:           # possible only with the rule allow_24_hours
-            cells += text_cell("D+N", BOTH)
-        elif works_day:
-            cells += text_cell("D", DAY)
-        elif works_night:
-            cells += text_cell("N", NIGHT)
-        else:
-            cells += text_cell("", GRID)
-    cells += number_cell(day_shifts, GRID)
-    cells += number_cell(night_shifts, GRID)
-    cells += number_cell(day_shifts + night_shifts, GRID)
-    return row(cells)
-
-
 def schedule_rows(rules, schedule, number):
-    """One schedule as a table: a row for every doctor, a column for every day."""
-    header = text_cell("Doctor", BOLD)
+    """One schedule as a table: a row for every day, the names of the doctors are in the cells."""
+    rows = row(text_cell(f"Schedule {number}", BOLD))
+    rows += row(text_cell("Day", GRID) + text_cell("Day shift", DAY_TITLE) + text_cell("Night shift", NIGHT_TITLE))
     for day in range(rules["days"]):
-        header += text_cell(f"{day + 1} {rules['day_names'][day]}", BOLD)
-    header += text_cell("Days", BOLD) + text_cell("Nights", BOLD) + text_cell("Total", BOLD)
+        cells = text_cell(f"{day + 1} {rules['day_names'][day]}", GRID)
+        cells += text_cell(", ".join(schedule[2 * day]), DAY)
+        cells += text_cell(", ".join(schedule[2 * day + 1]), NIGHT)
+        rows += row(cells)
 
-    rows = row(text_cell(f"Schedule {number}", BOLD)) + row(header)
+    totals = []
     for name in rules["doctor"]:
-        rows += doctor_row(name, schedule)
+        totals.append(f"{name} {count_shifts(schedule, name)}")
+    rows += row(text_cell("Shifts:", PLAIN) + text_cell(", ".join(totals), PLAIN))
     return rows + row("")                       # empty row before the next schedule
 
 
 def save_excel(path, rules, schedules):
     """Save all schedules below each other on one sheet. schedules = list of (number, schedule)."""
-    rows = row(text_cell("D = day shift, N = night shift", PLAIN)) + row("")
+    rows = ""
     for number, schedule in schedules:
         rows += schedule_rows(rules, schedule, number)
-    columns = '<cols><col min="1" max="1" width="14" customWidth="1"/></cols>'      # wider column for names
+    # Column 1 is for the day, columns 2 and 3 are wider for the names.
+    columns = '<cols><col min="1" max="1" width="10" customWidth="1"/>'
+    columns += '<col min="2" max="3" width="34" customWidth="1"/></cols>'
     sheet = f"{XML}<worksheet {MAIN}>{columns}<sheetData>{rows}</sheetData></worksheet>"
 
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as file:
