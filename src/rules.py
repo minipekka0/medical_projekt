@@ -1,3 +1,4 @@
+# Author: Matouš Tůma
 """Loading the hospital rules from a JSON file and checking one shift against them.
 
 A schedule is a list of teams, one team (tuple of names) per shift, ordered in time:

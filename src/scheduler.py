@@ -1,3 +1,4 @@
+# Author: Matouš Tůma
 """Searching for schedules in several processes at once."""
 import itertools
 import multiprocessing

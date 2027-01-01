@@ -1,4 +1,5 @@
 @echo off
+rem Author: Matous Tuma
 rem Starts the program. Uses the "py" launcher if it exists (python.org install),
 rem otherwise "python".
 cd /d "%~dp0.."
