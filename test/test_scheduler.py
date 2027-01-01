@@ -1,12 +1,24 @@
-"""Run in the project folder: python -m unittest discover -s test -v"""
+# Author: Matouš Tůma
+"""Tests of the rules and of the search. Start them with bin/run_tests.bat or in PyCharm."""
 import itertools
 import os
 import sys
+import tempfile
 import unittest
+import zipfile
+from xml.etree import ElementTree
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
-from rules import count_shifts, find_problems, load_rules
-from scheduler import search, split_work, start_workers
+# PyCharm starts the tests in the folder test/, but the paths "rules/..." start in the project folder.
+PROJECT_FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+os.chdir(PROJECT_FOLDER)
+
+# Python must know where to look for the imports: the project folder is for "src.rules",
+# the folder src/ is for "from rules import ..." inside scheduler.py.
+sys.path.insert(0, PROJECT_FOLDER)
+sys.path.insert(0, os.path.join(PROJECT_FOLDER, "src"))
+from src.excel import save_excel
+from src.rules import count_shifts, find_problems, load_rules
+from src.scheduler import search, split_work, start_workers
 
 
 def is_vt2_correct(schedule):
@@ -56,6 +68,19 @@ class SchedulerTest(unittest.TestCase):
             process.join()
         self.assertEqual(shared["found"].value, 10)
         self.assertEqual(sorted(number for number, _ in results), list(range(1, 11)))
+
+    def test_excel_has_every_shift(self):
+        rules = load_rules("rules/vo1.json")
+        rules["doctor"] = {"Adam": {}, "B < C": {}}         # < must not break the file
+        schedule = [("Adam",), ("B < C",), ("Adam",), ("Adam",)]
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "test.xlsx")
+            save_excel(path, rules, [(1, schedule)])
+            with zipfile.ZipFile(path) as file:
+                sheet = ElementTree.fromstring(file.read("xl/worksheets/sheet1.xml"))
+        rows = [["".join(cell.itertext()) for cell in line] for line in sheet.iter() if line.tag.endswith("}row")]
+        self.assertEqual(rows[4], ["Adam", "D", "D+N", "2", "1", "3"])
+        self.assertEqual(rows[5], ["B < C", "N", "", "0", "1", "1"])
 
 
 if __name__ == "__main__":

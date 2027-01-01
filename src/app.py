@@ -1,10 +1,11 @@
-
+# Author: Matouš Tůma
 import multiprocessing
 import os
 import time
 import tkinter as tk
 from tkinter import filedialog, scrolledtext
 
+from excel import save_excel
 from rules import find_problems, load_rules, schedule_to_text
 from scheduler import MAX_SAVED, start_workers, write_log
 
@@ -16,6 +17,7 @@ class App:
     def __init__(self, window):
         self.window = window
         self.processes = []
+        self.schedules = []
         window.title("Doctor Shift Scheduler")
         window.protocol("WM_DELETE_WINDOW", self.quit)
         self.create_settings()
@@ -58,6 +60,7 @@ class App:
         self.add_button(frame, "Pause", self.pause)
         self.add_button(frame, "Resume", self.resume)
         self.add_button(frame, "Restart", self.restart)
+        self.add_button(frame, "Excel", self.export_to_excel)
         self.add_button(frame, "Quit", self.quit)
 
     def add_button(self, frame, text, command):
@@ -80,6 +83,7 @@ class App:
         if self.is_active():
             self.show("The search is already running. Use Restart to start again.")
             return
+        self.schedules = []             # Excel must not mix old schedules with new rules
         try:
             self.rules = load_rules(self.file.get())
             worker_count = int(self.worker_count.get())
@@ -104,7 +108,6 @@ class App:
         self.run_name = f"{time.strftime('%Y-%m-%d_%H-%M-%S')}_{os.getpid()}"
         self.log(f"Start: {self.file.get()}, find {self.mode.get()}, {worker_count} workers")
         self.processes, self.shared = start_workers(self.rules, worker_count, self.max_found, self.run_name)
-        self.schedules = []
         self.seconds = 0
         self.last_refresh = time.time()
 
@@ -145,6 +148,26 @@ class App:
         self.stop_workers()
         self.start()
 
+    def export_to_excel(self):
+        """Save the schedules of the last search as an Excel file and open it."""
+        if self.is_active():
+            self.show("Wait until the search ends, then export it to Excel.")
+            return
+        if len(self.schedules) == 0:
+            self.show("There is nothing to export. Find some schedules first.")
+            return
+        path = f"results/{self.run_name}.xlsx"
+        try:
+            save_excel(path, self.rules, self.schedules)
+        except OSError as error:        # Excel locks a file that is open
+            self.show(f"Cannot save {path}. If it is open in Excel, close it first. ({error})")
+            return
+        self.log(f"{len(self.schedules)} schedules exported to {path}")
+        try:
+            os.startfile(os.path.abspath(path))         # the same as a double-click on the file
+        except (AttributeError, OSError):               # not Windows, or Excel is not installed
+            self.show("The file could not be opened automatically, open it from the folder results.")
+
     def quit(self):
         self.stop_workers()
         self.window.destroy()
@@ -169,7 +192,7 @@ class App:
         for process in self.processes:
             if process.is_alive():
                 all_ended = False
-            elif process.exitcode != 0:         # 0 = the process ended without an error
+            elif process.exitcode != 0:
                 crashed = True
 
         while not self.shared["results"].empty():
