@@ -228,8 +228,7 @@ and 4 workers:
 | Excel after VO1, VU3, O4V and VT2 | the files contain the found schedules, for VT2 with limit 3000 the first 1000 | R9 |
 | Excel during a search, with nothing found, and with a file that cannot be written | message, nothing saved | errors |
 
-The Excel files were opened in LibreOffice. In Microsoft Excel on Windows only the table from version 3.2 was tried, and it
-was displayed correctly. The new table from version 3.3 has not been tried there yet.
+The Excel files were opened in LibreOffice and in Microsoft Excel on Windows and the table was displayed correctly.
 
 According to these tests the program meets requirements R1 to R9.
 The problems that remain are listed in the next chapter.
