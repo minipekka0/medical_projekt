@@ -163,10 +163,10 @@ that are saved (1000) and `TASKS_PER_WORKER` is how many tasks are prepared for 
 `<run>` stands for the date, the time and the process number. If a required item is missing in the rules, the program shows
 a message and does not start the search. Items it does not know are ignored.
 
-The Excel file has one sheet called Schedules with the schedules below each other. Each schedule has a row for every day
-with the columns Day, Day shift (yellow) and Night shift (blue), and the cells contain the names of the doctors. The last row
-says how many shifts each doctor has. An `.xlsx` file is a ZIP archive with XML files inside, so `src/excel.py` writes it with the standard
-library.
+The Excel file has one sheet called Schedules with the schedules below each other. Each schedule has a header with its
+number and the titles Day shift (yellow) and Night shift (blue). Below it there is a row for every day with the names of the
+doctors. The last row says how many shifts each doctor has. An `.xlsx` file is a ZIP archive with XML files inside, so
+`src/excel.py` writes it with the standard library.
 
 ## 8. Errors
 
@@ -228,7 +228,8 @@ and 4 workers:
 | Excel after VO1, VU3, O4V and VT2 | the files contain the found schedules, for VT2 with limit 3000 the first 1000 | R9 |
 | Excel during a search, with nothing found, and with a file that cannot be written | message, nothing saved | errors |
 
-The Excel files were opened in LibreOffice and in Microsoft Excel on Windows and the table was displayed correctly.
+The Excel files were opened in LibreOffice and in Microsoft Excel on Windows. The check in Excel was done with
+version 3.3 and the table was displayed correctly.
 
 According to these tests the program meets requirements R1 to R9.
 The problems that remain are listed in the next chapter.
@@ -245,6 +246,7 @@ The project is versioned in Git, in the repository <https://github.com/minipekka
 | 3.1 | 1 January 2027 | tests work from every folder, complete documentation |
 | 3.2 | 1 January 2027 | export to Excel |
 | 3.3 | 1 January 2027 | clearer Excel table with days in rows |
+| 3.4 | 1 January 2027 | number of the schedule in the header of the Excel table |
 
 Known problems and limits:
 
