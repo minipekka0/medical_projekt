@@ -42,7 +42,7 @@ Found schedules are saved in `results/`, records of what every process did are i
 }
 ```
 
-All rules and their allowed values are in [doc/documentation.md, chapter 6](doc/documentation.md#6-configuration).
+The example only shows the format, a real hospital needs more doctors. All rules and their allowed values are in [doc/documentation.md, chapter 6](doc/documentation.md#6-configuration).
 
 ## Tests
 

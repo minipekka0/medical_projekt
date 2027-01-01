@@ -197,7 +197,7 @@ started again with Restart.
 
 ## 9. Tests
 
-The automatic tests are started with `bin/run_tests.bat`. There are 7 of them and all passed on 1 January 2027.
+The automatic tests are started with `bin/run_tests.bat`. There are 7 of them and all passed on 1 January 2027, on Linux and on Windows.
 
 | Test | How we know the result is right | Requirement |
 |---|---|---|
@@ -237,6 +237,8 @@ The problems that remain are listed in the next chapter.
 
 ## 10. Versions and known problems
 
+The project is versioned in Git, in the repository <https://github.com/minipekka0/medical_projekt>.
+
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 14 December 2026 | first version |
@@ -259,8 +261,9 @@ Known problems and limits:
 ## 11. Licence and authorship
 
 The program has the MIT licence (see [LICENSE](../LICENSE)), so anybody may use and change it if they keep the licence text.
-The author is named at the top of this file and in every source file. The project has no `lib` folder because it contains
-no third-party code. The diagrams in `doc/img/` were made for this project in Mermaid.
+The author is named at the top of this file, in every source file and in the scripts in `bin/`. The examples in `rules/` have
+the same author, but JSON files cannot contain comments. The project has no `lib` folder because it contains no third-party
+code. The diagrams in `doc/img/` were made for this project in Mermaid.
 
 The program and this documentation were created with the help of an AI assistant (Claude).
 
