@@ -11,7 +11,7 @@ from rules import count_shifts
 
 # Numbers of the cell styles. They are the positions of the <xf> items inside <cellXfs> in STYLES.
 PLAIN = 0
-BOLD = 1
+TITLE = 1
 GRID = 2
 DAY_TITLE = 3
 NIGHT_TITLE = 4
@@ -68,7 +68,7 @@ STYLES = f"""{XML}<styleSheet {MAIN}>
 <cellStyleXfs count="1"><xf/></cellStyleXfs>
 <cellXfs count="7">
 <xf/>
-<xf fontId="1" applyFont="1"/>
+<xf fontId="1" borderId="1" applyFont="1" applyBorder="1"/>
 <xf borderId="1" applyBorder="1"/>
 <xf fontId="1" fillId="2" borderId="1" applyFont="1" applyFill="1" applyBorder="1"/>
 <xf fontId="2" fillId="3" borderId="1" applyFont="1" applyFill="1" applyBorder="1"/>
@@ -89,8 +89,11 @@ def row(cells):
 
 def schedule_rows(rules, schedule, number):
     """One schedule as a table: a row for every day, the names of the doctors are in the cells."""
-    rows = row(text_cell(f"Schedule {number}", BOLD))
-    rows += row(text_cell("Day", GRID) + text_cell("Day shift", DAY_TITLE) + text_cell("Night shift", NIGHT_TITLE))
+    # The first row must fill all 3 columns: the table viewer in PyCharm shows only as many columns as it has.
+    header = text_cell(f"Schedule {number}", TITLE)
+    header += text_cell("Day shift", DAY_TITLE)
+    header += text_cell("Night shift", NIGHT_TITLE)
+    rows = row(header)
     for day in range(rules["days"]):
         cells = text_cell(f"{day + 1} {rules['day_names'][day]}", GRID)
         cells += text_cell(", ".join(schedule[2 * day]), DAY)
@@ -110,7 +113,7 @@ def save_excel(path, rules, schedules):
     for number, schedule in schedules:
         rows += schedule_rows(rules, schedule, number)
     # Column 1 is for the day, columns 2 and 3 are wider for the names.
-    columns = '<cols><col min="1" max="1" width="10" customWidth="1"/>'
+    columns = '<cols><col min="1" max="1" width="15" customWidth="1"/>'
     columns += '<col min="2" max="3" width="34" customWidth="1"/></cols>'
     sheet = f"{XML}<worksheet {MAIN}>{columns}<sheetData>{rows}</sheetData></worksheet>"
 

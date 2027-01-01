@@ -79,9 +79,10 @@ class SchedulerTest(unittest.TestCase):
             with zipfile.ZipFile(path) as file:
                 sheet = ElementTree.fromstring(file.read("xl/worksheets/sheet1.xml"))
         rows = [["".join(cell.itertext()) for cell in line] for line in sheet.iter() if line.tag.endswith("}row")]
-        self.assertEqual(rows[2], ["1 Mon", "Adam", "B < C"])
-        self.assertEqual(rows[3], ["2 Tue", "Adam", "Adam"])
-        self.assertEqual(rows[4], ["Shifts:", "Adam 3, B < C 1"])
+        self.assertEqual(rows[0], ["Schedule 1", "Day shift", "Night shift"])
+        self.assertEqual(rows[1], ["1 Mon", "Adam", "B < C"])
+        self.assertEqual(rows[2], ["2 Tue", "Adam", "Adam"])
+        self.assertEqual(rows[3], ["Shifts:", "Adam 3, B < C 1"])
 
 
 if __name__ == "__main__":
